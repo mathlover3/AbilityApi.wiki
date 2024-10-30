@@ -30,7 +30,7 @@ namespace MyFirstCustomAbility
    [BepInPlugin("com.YourName.MyFirstCustomAbility", "MyFirstCustomAbility", "1.0.0")]
 
    // This is required so that ability API loads first
-   [BepInPlugin("com.AbilityAPITeam.AbilityAPI", "Ability API", "0.1.1")]
+   [BepInDependency("com.AbilityAPITeam.AbilityAPI")]
 
    public class Plugin : BaseUnityPlugin
    {
