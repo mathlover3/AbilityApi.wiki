@@ -1,23 +1,20 @@
-Welcome! this is a guide on how to setup custom abilities
+**Welcome! This is a Guide on How to Set Up Custom Abilities**
 
-## Step 1: Set Up Your Mod
+### Step 1: Set Up Your Mod
 
-1. **Install BepInEx**:
+**Install BepInEx**  
+Make sure BepInEx is in your game folder. You need it for modding.
 
-   - Make sure BepInEx is in your game folder. You need it for modding.
+**Create a Mod Folder**  
+Go to where you would like to create your custom ability. Make a new BepInEx plugin using `dotnet new bepinex5plugin` or a different method.
 
-2. **Create a Mod Folder**:
-   - Go to where ever you would like to create your custom ability at.
-   - Make a new bepinex plugin using `dotnet new bepinex5plugin` or a different way.
+### Step 2: Create the Main Plugin File
 
-## Step 2: Create the Main Plugin File
+**Find the C# File**  
+Inside your new folder, find the file called `Plugin.cs`.
 
-1. **Find the C# File**:
-
-   - Inside your new folder, find the file called `Plugin.cs`.
-
-2. **Basic Plugin Code**:
-   - Copy this code into `Plugin.cs`:
+**Basic Plugin Code**  
+Copy the following code into `Plugin.cs`:
 
 ```csharp
 using BepInEx;
@@ -42,7 +39,7 @@ namespace MyFirstCustomAbility
            // Log that your ability has loaded!
            Logger.LogInfo("Plugin MyFirstCustomAbility is loaded!");
 
-           // Initialize Harmony and
+           // Initialize Harmony
            Harmony harmony = new Harmony("com.YourName.MyFirstCustomAbility");
            harmony.PatchAll();
 
@@ -52,7 +49,7 @@ namespace MyFirstCustomAbility
            // Create your ability
            var AbilityPrefab = Api.ConstructInstantAbility<FirstInstantAbility>("My Custom Ability");
 
-           // Load your ability Texture
+           // Load your ability texture
            var AbilityTexture = Api.LoadImage(Path.Combine(directoryToModFolder, "YourTextureName.png"));
 
            // Create the texture for the ability
@@ -69,113 +66,97 @@ namespace MyFirstCustomAbility
 
 ### Breakdown of Functions
 
-- **Awake()**:
-  - This runs when your mod is loaded.
-  - Logs a message to let you know it's working.
-  - Creates a `Harmony` instance to allow patching.
-  - Patches all methods (connects your code with the game).
-  - Loads the ability image and creates a sprite.
-  - Registers the new ability so the game knows about it.
+**Awake()**  
+This runs when your mod is loaded. It logs a message to indicate it's working, initializes Harmony for patching, loads the ability image, creates a sprite, and registers the new ability with the game.
 
-## Step 3: Create the Ability Class
+### Step 3: Create the Ability Class
 
-1. **Add Ability Class**:
+**Add Ability Class**  
+Right below the `Plugin` class, add a new class named after your ability, for example, `FirstInstantAbility`.
 
-   - Right below the `Plugin` class, add a new class called what your ability is called. eg, `FirstInstantAbility`.
+**Ability Code**  
+Add the following code inside the new class:
 
-2. **Ability Code**:
-
-   - Add this code inside the new class:
-
-   ```csharp
-   public class FirstInstantAbility : MonoUpdatable
+```csharp
+public class FirstInstantAbility : MonoUpdatable
+{
+   public void Awake()
    {
-       public void Awake()
+       // Mark this item as an updating item
+       Updater.RegisterUpdatable(this);
+
+       // Get the instant ability component
+       InstantAbility Ability = GetComponent<InstantAbility>();
+
+       // Register the `OnEnter` function
+       if (Ability.funcOnEnter == null)
        {
-            // Mark this item as an updating item
-           Updater.RegisterUpdatable(this);
-
-           // Get the instant ability component
-           InstantAbility Ability = GetComponent<InstantAbility>();
-
-           // Register the `OnEnter` function
-           if (Ability.funcOnEnter == null)
-           {
-               Ability.funcOnEnter = new();
-           }
-
-            // Active cast ability when the ability is used
-           var FunctionOnEnter = Ability.funcOnEnter;
-           FunctionOnEnter.AddListener(CastAbility);
+           Ability.funcOnEnter = new();
        }
 
-        // What is run when the ability is used
-       public void CastAbility()
-       {
-            // For now, play a simple sound
-           AudioManager.Get().Play("startGame");
-       }
-
-       public override void Init()
-       {
-            // Ability Initialization Code
-            // None for now
-       }
-
-       public override void UpdateSim(Fix SimDeltaTime)
-       {
-            // Called when the game updates
-            // None for now
-       }
+       // Active cast ability when the ability is used
+       var FunctionOnEnter = Ability.funcOnEnter;
+       FunctionOnEnter.AddListener(CastAbility);
    }
-   ```
+
+   // What runs when the ability is used
+   public void CastAbility()
+   {
+       // Play a simple sound
+       AudioManager.Get().Play("startGame");
+   }
+
+   public override void Init()
+   {
+       // Ability Initialization Code
+       // None for now
+   }
+
+   public override void UpdateSim(Fix SimDeltaTime)
+   {
+       // Called when the game updates
+       // None for now
+   }
+}
+```
 
 ### Breakdown of Ability Functions
 
-- **Awake()**:
+**Awake()**  
+Registers this ability to update every frame, gets the `InstantAbility` component, and sets up the function to call when the ability is used.
 
-  - Registers this ability to update every frame.
-  - Gets the `InstantAbility` component attached to the game object.
-  - Sets up the function to call when the ability is used (if it’s not set already).
-  - Links `CastAbility` to the ability's activation.
+**CastAbility()**  
+This runs when the ability is activated and plays a sound called `"startGame"`.
 
-- **CastAbility()**:
+**Init()**  
+This is currently empty. You can add setup code here later.
 
-  - This runs when the ability is activated.
-  - Plays a sound called `"startGame"`.
+**UpdateSim()**  
+Also empty for now. This is where you can place logic to run every frame.
 
-- **Init()**:
+### Step 4: Add the Ability Texture
 
-  - This is empty for now. You can add setup code here if needed later.
+**Add Image**  
+Place an image named `YourTextureName.png` (or whatever you called it) in the same folder as your mod. This will serve as the icon for your ability.
 
-- **UpdateSim()**:
-  - Also empty for now. This is where you can put logic to run every frame.
+### Step 5: Build Your Mod
 
-## Step 4: Add the Ability Texture
+**Compile Your Mod**  
+Use a C# editor (like Visual Studio) to build the project. Place the output DLL in the `BepInEx/plugins/AbilityName` folder along with your ability image.
 
-1. **Add Image**:
-   - Put an image called `YourTextureName.png` (or whatever you called it) in the same folder as your mod. This will be the icon for your ability.
+### Step 6: Test Your Mod
 
-## Step 5: Build Your Mod
+**Run Your Game**  
+Start the game to check if your mod loads correctly. Look for "Plugin MyFirstCustomAbility is loaded!" in the logs to confirm.
 
-1. **Compile Your Mod**:
-   - Use a C# editor (like Visual Studio) to build the project.
-   - Place the output DLL in the `BepInEx/plugins/AbilityName` folder along with your AbilityImage
+**Test the Ability**  
+Make sure your ability works in the game.
 
-## Step 6: Test Your Mod
+### Extra Tips
 
-1. **Run Your Game**:
+**Debugging**  
+Use `Logger.LogInfo()` to help identify issues.
 
-   - Start the game to check if your mod loads correctly.
-   - Look for "Plugin MyFirstCustomAbility is loaded!" in the logs to confirm.
+### Conclusion
 
-2. **Test the Ability**:
-   - Make sure your ability works in the game.
-
-## Extra Tips
-
-- **Debugging**: Use `Logger.LogInfo()` to help find issues.
-
-## Conclusion
-
-You’ve made a custom ability! Keep playing around with it and adding more features. Happy modding!
+You’ve successfully created a custom ability! Keep experimenting and adding more features. Happy modding!
