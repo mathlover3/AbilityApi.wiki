@@ -29,7 +29,12 @@ using AbilityApi;
 
 namespace MyFirstCustomAbility
 {
+   // Plugin Info
    [BepInPlugin("com.YourName.MyFirstCustomAbility", "MyFirstCustomAbility", "1.0.0")]
+
+   // This is required so that ability API loads first
+   [BepInPlugin("com.AbilityAPITeam.AbilityAPI", "Ability API", "0.1.1")]
+
    public class Plugin : BaseUnityPlugin
    {
        private void Awake()
@@ -55,7 +60,8 @@ namespace MyFirstCustomAbility
 
            // Register the texture
            NamedSprite AbilityIcon = new NamedSprite("My Custom Ability", Sprite, AbilityPrefab.gameObject, true);
-           Api.RegisterNamedSprites(test, true);
+
+           Api.RegisterNamedSprites(AbilityIcon, true);
        }
    }
 }
@@ -148,7 +154,7 @@ namespace MyFirstCustomAbility
 ## Step 4: Add the Ability Texture
 
 1. **Add Image**:
-   - Put an image called `ImageName.png` (or whatever you called it) in the same folder as your mod. This will be the icon for your ability.
+   - Put an image called `YourTextureName.png` (or whatever you called it) in the same folder as your mod. This will be the icon for your ability.
 
 ## Step 5: Build Your Mod
 
