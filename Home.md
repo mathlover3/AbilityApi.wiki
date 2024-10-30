@@ -5,7 +5,7 @@ Welcome to the Ability API documentation! This API helps you to create and manag
 ## What You’ll Find Here
 
 - [Installation Guide](installation)
-- [Creating a Custom Ability](creation)
+- [Creating a Custom Ability](Creating-an-ability!)
 - [API Reference](api)
 
 Have fun making ability's!
